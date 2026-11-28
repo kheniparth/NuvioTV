@@ -1,6 +1,6 @@
 # Nuvio progress
 
-Last updated: 2026-11-27. Single source of truth for picking the work back up with any agent.
+Last updated: 2026-11-28. Single source of truth for picking the work back up with any agent.
 Update it at the end of every work session (see [AGENTS.md](AGENTS.md)).
 
 ## Goal
@@ -36,15 +36,26 @@ Board: https://github.com/users/kheniparth/projects/2 (gh needs `gh auth refresh
   guard in `app/build.gradle.kts` (PR #90, merged `56d94fb8e`).
 - 2026-11-21: TEC-51 Sports timeout fixed (PR #89) and TEC-52 offline Live TV error finished with the fail-fast
   follow-up (PR #95); both merged into `dev` after Tester3 passes.
+- 2026-11-27: TEC-421 install/update over network ADB merged (PR #100): `scripts/tv-install.sh` installs the
+  signed release with `adb install -r`, never uninstalls, and keeps the signed-in account. TEC-426 added the
+  no-direct-Stalker rule to AGENTS.md (PR #101).
+- 2026-11-27/28: TEC-427 shell-gated Live TV import provider (PR #102) and TEC-428 `scripts/tv-livetv.sh`
+  (PR #103) merged. The run-as `livetv-bootstrap.sh` / `.py` and their proto test were deleted because they
+  only worked on debuggable builds. Signed release builds now take the M3U/Xtream proxy sources from
+  `/mnt/d/stalker/.env` over `content call`, with no typing, no uninstall and no re-login (LiveTvImportTest
+  10/10).
 
-## Current state (2026-11-27)
-- TEC-365 local release pipeline scripts are on `paperclip/TEC-365-release-local` at `3f5c9a2d2` (PR #98):
-  `scripts/init-release-key.sh` and `scripts/release-local.sh`. Tester3 batch TEC-414 failed on two script bugs
-  (second `main` worktree + APK path pointing at the source worktree instead of
-  `$HOME/nuvio/factory/build/<name>/`); both fixed. Dry-run on scratch `main` @ `3f5c9a2d2` built five signed
-  release APKs and published nothing. Tag conflict `1.2.0-beta.3` (local-only) is escalated as TEC-417 — do not
-  delete or bump here. Keystore stays under `/mnt/d/secrets/nuvio` (never commit). Still needs Tester3 re-test,
-  merge to `dev`, `dev`→`main`, then first real release N.
+## Current state (2026-11-28)
+- TEC-365 local release pipeline scripts are on `dev` (PR #98, merge `1ea232830`): `scripts/init-release-key.sh`
+  and `scripts/release-local.sh`. Tester3 batch TEC-414 failed on two script bugs (second `main` worktree + APK
+  path pointing at the source worktree instead of `$HOME/nuvio/factory/build/<name>/`); both were fixed, and
+  PR #98 merged after the tester re-run. A dry run on a scratch `main` built five signed release APKs and
+  published nothing. Tag conflict `1.2.0-beta.3` (local-only) is escalated as TEC-417 — do not delete or
+  bump here. Keystore stays under `/mnt/d/secrets/nuvio` (never commit). Next: `dev`→`main`, then the first
+  real release N.
+- Signed release build Live TV sources work off `/mnt/d/stalker/.env`: `scripts/tv-livetv.sh` imports the
+  M3U/Xtream proxy through the app's shell-gated provider, so an `adb install -r` no longer needs `run-as`,
+  typing, an uninstall or a re-login. An unchanged rerun reports "already up to date" and writes nothing.
 - TV fork `dev` has the full Live TV feature plus every fix filed so far. All Live TV issues through #82 are closed:
   Sports load (#70), category-left layout (#71), Guide names and focus (#72, #81), episode sort latest-first (#74, #80),
   CH+/CH- and Page Up/Down (#75), orange copper test icon (#79), Stalker stream release and 403 retry (#82),
@@ -62,24 +73,25 @@ Board: https://github.com/users/kheniparth/projects/2 (gh needs `gh auth refresh
 - #85 TMDB key closed: the factory props now have `TMDB_API_KEY`, and a missing or blank key warns
   `TMDB_API_KEY missing: metadata will not load` on debug while `:app:assembleFullRelease` fails (PR #90).
 - Real-TV testing is on hold (owner); emulator only, TV steps are queued as owner tests.
-- Desktop fork: no Live TV work yet, last upstream sync 2026-11-17. GitHub Issues are disabled on the fork; the
-  desktop work is written up as 8 briefs (D1-D8) on the Paperclip board (paperclip.kheni.site, company TechMuzz).
+- Desktop fork: Live TV data layer, settings page and `scripts/desktop-livetv.sh` are merged on `Dev` (see
+  `~/nuvio/nuvio-desktop/PROGRESS.md`). GitHub Issues are disabled on the fork; remaining desktop work is
+  tracked on the Paperclip board (paperclip.kheni.site, company TechMuzz).
 - Work is now also queued on Paperclip (Parth's agent board). Paperclip tasks for NuvioTV link the GitHub issue;
   check the issue's labels and open PRs before starting so the factory and Paperclip agents don't both build it.
 
 ## Next steps
-1. TEC-365: PM2 re-batch for Tester3 on PR #98 @ `3f5c9a2d2`; on pass merge to `dev`, promote `dev`→`main`,
-   then first signed release N (after TEC-417 tag decision). TEC-364 stays parked behind Desktop Live TV.
+1. TEC-365: promote `dev`→`main` and cut the first signed release N (after the TEC-417 tag decision).
+   TEC-364 stays parked behind Desktop Live TV.
 2. #83 one combined release build (`:app:assembleFullRelease`, which now needs `TMDB_API_KEY` in
    `local.properties`) and test pass of everything merged 2026-11-19/20, emulator now, Chromecast steps queued.
    Failures become new bug issues.
 3. #84 revert the orange test icon (#79) after Parth signs off a stable build (`later`).
 4. Merge upstream into both forks before each round (`scripts/upstream-sync.sh` for TV), test upstream's new
    features along with ours.
-5. Desktop fork Live TV, in order: D1 fork setup (AGENTS.md, PROGRESS.md, upstream sync script, first sync),
-   D2 data layer + desktop storage, D3 settings page, D4 Channels + nav + libmpv playback with headers,
-   D5 Guide/Sports/On Demand, D6 in-player channel switching, D7 bootstrap + Windows packaging,
-   D8 macOS arm64 build in CI. Do not merge Enhanced into it (~1,050 compile errors). Bring the TV fixes over
+5. Desktop fork Live TV, remaining: D4 Channels + nav + libmpv playback with headers, D5 Guide/Sports/On
+   Demand, D6 in-player channel switching, then D7 Windows packaging and D8 macOS arm64 build in CI. D1-D3
+   (fork setup, data layer + storage, settings page) and the `desktop-livetv.sh` source script are merged.
+   Do not merge Enhanced into it (~1,050 compile errors). Bring the TV fixes over
    (Stalker one stream per MAC, ESPN one day at a time, category-left layout, Down = next channel).
 
 ## How to build and test (TV)
@@ -91,9 +103,12 @@ Board: https://github.com/users/kheniparth/projects/2 (gh needs `gh auth refresh
 - adb: WSL `~/Android/Sdk/platform-tools/adb` only.
 - Devices: Android TV emulator in WSL (AVD `nuvio_tv`, `emulator-5554`, run it as a long-lived background job);
   Chromecast with Google TV at 192.168.2.10 (adb TLS: `adb mdns services`, then `adb connect <ip:port>`).
-- Live TV sources: `NUVIO_TV_IP=<tv> scripts/tv-livetv.sh` (or `NUVIO_TV_SERIAL=emulator-5554`) reads
-  `/mnt/d/stalker/.env` and imports the M3U/Xtream proxy sources through the app's shell-gated provider. Rerun it
-  after onboarding or an update that clears Live TV settings; `--dry-run` prints the masked payload.
+- Live TV sources: `NUVIO_TV_IP=<tv> scripts/tv-livetv.sh` (or `NUVIO_TV_SERIAL=emulator-5554`, plus
+  `NUVIO_PACKAGE=com.nuviodebug.com` for debug builds) reads `/mnt/d/stalker/.env` and imports the M3U/Xtream
+  proxy sources through the app's shell-gated provider. It works on the signed release build with no `run-as`
+  and writes only Live TV settings, so an unchanged rerun reports "already up to date". Rerun it after
+  onboarding or an update that clears Live TV settings; `--dry-run` prints the masked payload and sends
+  nothing. Builds older than TEC-427 have no import provider and are reported as such.
 - Saved login: `~/nuvio/nuvio-enhanced/scripts/tv-login.sh` types NUVIO_EMAIL/NUVIO_PASSWORD from that repo's
   `.env` into the sign-in screen over adb. Signing key: `keystore/debug.keystore` in nuvio-enhanced.
 - Upstream: `bash scripts/upstream-sync.sh` from a clean `dev` (creates `sync/upstream-YYYYMMDD`, runs checks,
