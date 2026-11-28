@@ -16,4 +16,5 @@ Fork of NuvioMedia/NuvioTV (Android TV) adding Live TV ported from Nuvio Enhance
 ## Live TV sources
 
 - Live TV uses the stalker project's M3U/Xtream proxy only.
+- Set the sources with `scripts/tv-livetv.sh` (reads `/mnt/d/stalker/.env`; see PROGRESS.md).
 - Never make a direct Stalker portal connection (portal URL + MAC/token, `new.gprod.co`) in code, scripts, tests or device setup. If a task seems to need one, stop and raise it on the issue instead.
