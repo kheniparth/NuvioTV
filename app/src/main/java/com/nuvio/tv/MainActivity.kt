@@ -45,7 +45,9 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -1727,8 +1729,12 @@ private fun LegacySidebarScaffold(
                         Spacer(modifier = Modifier.weight(1f))
                     }
 
+                    val legacyDrawerScrollState = rememberScrollState()
                     Column(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .verticalScroll(legacyDrawerScrollState),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                         horizontalAlignment = Alignment.Start
                     ) {
@@ -2272,6 +2278,10 @@ private fun ModernSidebarScaffold(
                             Key.DirectionUp -> {
                                 if (focusedDrawerIndex == sidebarTopBoundaryIndex) {
                                     true
+                                } else if (focusedDrawerIndex in 1..drawerItems.lastIndex) {
+                                    val prevRoute = drawerItems[focusedDrawerIndex - 1].route
+                                    drawerItemFocusRequesters[prevRoute]?.requestFocus()
+                                    true
                                 } else {
                                     // Move focus within the sidebar; consume unconditionally
                                     // so focus never escapes into the content behind.
@@ -2291,6 +2301,10 @@ private fun ModernSidebarScaffold(
                                     drawerItems.firstOrNull()?.route?.let { route ->
                                         drawerItemFocusRequesters[route]?.requestFocus()
                                     }
+                                    true
+                                } else if (focusedDrawerIndex in 0 until drawerItems.lastIndex) {
+                                    val nextRoute = drawerItems[focusedDrawerIndex + 1].route
+                                    drawerItemFocusRequesters[nextRoute]?.requestFocus()
                                     true
                                 } else {
                                     focusManager.moveFocus(FocusDirection.Down)
