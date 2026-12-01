@@ -26,10 +26,12 @@ class UpstreamSyncScriptTest {
             git(fork, "remote", "add", "upstream", upstream.absolutePath)
             git(fork, "config", "protocol.file.allow", "always")
 
+            val syncBranch = "sync/upstream-test-${System.nanoTime()}"
             val result = run(
                 listOf("bash", repoFile("scripts/upstream-sync.sh").absolutePath),
                 fork,
                 mapOf(
+                    "NUVIO_SYNC_BRANCH" to syncBranch,
                     "NUVIO_SYNC_CHECKS" to "true",
                     "GIT_AUTHOR_NAME" to "sync",
                     "GIT_AUTHOR_EMAIL" to "sync@example.com",
@@ -37,12 +39,13 @@ class UpstreamSyncScriptTest {
                     "GIT_COMMITTER_EMAIL" to "sync@example.com",
                 ),
             )
-            assertEquals(result.stderr.decodeToString(), 0, result.exit)
+            val err = result.stderr.decodeToString()
             val out = result.stdout.decodeToString()
+            assertEquals("$err$out", 0, result.exit)
             assertTrue(out, out.contains("upstream commits:"))
             assertTrue(out, out.contains("upstream feature"))
             val branch = run(listOf("git", "rev-parse", "--abbrev-ref", "HEAD"), fork).stdout.decodeToString().trim()
-            assertTrue(branch, branch.matches(Regex("sync/upstream-\\d{8}")))
+            assertEquals(syncBranch, branch)
         } finally {
             tmp.deleteRecursively()
         }
@@ -55,6 +58,9 @@ class UpstreamSyncScriptTest {
 
     private fun run(command: List<String>, dir: File, env: Map<String, String> = emptyMap()): Run {
         val builder = ProcessBuilder(command).directory(dir)
+        builder.environment().keys
+            .filter { it == "GIT_DIR" || it == "GIT_WORK_TREE" || it.startsWith("GIT_") }
+            .forEach { builder.environment().remove(it) }
         env.forEach { (key, value) -> builder.environment()[key] = value }
         val proc = builder.start()
         val stdout = proc.inputStream.readBytes()

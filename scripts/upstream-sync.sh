@@ -16,7 +16,7 @@ if ! git diff --quiet || ! git diff --cached --quiet; then
 fi
 git remote get-url upstream >/dev/null 2>&1 || { echo "no upstream remote" >&2; exit 1; }
 
-branch="sync/upstream-$(date +%Y%m%d)"
+branch="${NUVIO_SYNC_BRANCH:-sync/upstream-$(date +%Y%m%d)}"
 if git show-ref --verify --quiet "refs/heads/$branch"; then
   echo "branch $branch already exists" >&2
   exit 1
