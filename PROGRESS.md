@@ -1,6 +1,6 @@
 # Nuvio progress
 
-Last updated: 2026-11-28. Single source of truth for picking the work back up with any agent.
+Last updated: 2026-12-02. Single source of truth for picking the work back up with any agent.
 Update it at the end of every work session (see [AGENTS.md](AGENTS.md)).
 
 ## Goal
@@ -45,7 +45,7 @@ Board: https://github.com/users/kheniparth/projects/2 (gh needs `gh auth refresh
   `/mnt/d/stalker/.env` over `content call`, with no typing, no uninstall and no re-login (LiveTvImportTest
   10/10).
 
-## Current state (2026-11-28)
+## Current state (2026-12-02)
 - TEC-365 local release pipeline scripts are on `dev` (PR #98, merge `1ea232830`): `scripts/init-release-key.sh`
   and `scripts/release-local.sh`. Tester3 batch TEC-414 failed on two script bugs (second `main` worktree + APK
   path pointing at the source worktree instead of `$HOME/nuvio/factory/build/<name>/`); both were fixed, and
@@ -72,6 +72,12 @@ Board: https://github.com/users/kheniparth/projects/2 (gh needs `gh auth refresh
 
 - #85 TMDB key closed: the factory props now have `TMDB_API_KEY`, and a missing or blank key warns
   `TMDB_API_KEY missing: metadata will not load` on debug while `:app:assembleFullRelease` fails (PR #90).
+- TEC-542 sidebar D-pad focus fix merged (PR #105, merge `917fd0da8`): when Live TV is enabled, the user can now
+  press D-pad down from Sports and reach Settings. Sidebar items scroll into view when focused on both modern and
+  legacy implementations. Emulator acceptance tests 1–5 all pass.
+- TEC-542 follow-up: UpstreamSyncScriptTest stabilized (commits `47e344ac0`, `b9310e6c9`): isolated the test's
+  dated branch name and inherited `GIT_*` environment variables to prevent collisions during parallel / full builds.
+  Full build.sh PASS (179s).
 - Real-TV testing is on hold (owner); emulator only, TV steps are queued as owner tests.
 - Desktop fork: Live TV data layer, settings page and `scripts/desktop-livetv.sh` are merged on `Dev` (see
   `~/nuvio/nuvio-desktop/PROGRESS.md`). GitHub Issues are disabled on the fork; remaining desktop work is
