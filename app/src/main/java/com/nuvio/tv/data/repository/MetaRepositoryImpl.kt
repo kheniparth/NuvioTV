@@ -253,7 +253,10 @@ class MetaRepositoryImpl @Inject constructor(
             addonMetaCache.remove(cacheKey)
         }
 
-        inFlightAddonMeta[cacheKey]?.let { existingDeferred ->
+        // SourceSufficient depends on the caller's source addon, so only share lookups that agree on it.
+        val flightKey = "$cacheKey|${sourceAddonBaseUrl?.let(::normalizedAddonKey).orEmpty()}"
+
+        inFlightAddonMeta[flightKey]?.let { existingDeferred ->
             when (val lookupResult = existingDeferred.await()) {
                 is MetaLookupResult.Found -> {
                     emit(NetworkResult.Success(lookupResult.meta))
@@ -386,7 +389,7 @@ class MetaRepositoryImpl @Inject constructor(
             return@flow
         }
 
-        val deferred = inFlightAddonMeta.getOrPut(cacheKey) {
+        val deferred = inFlightAddonMeta.getOrPut(flightKey) {
             repositoryScope.async {
                 try {
                     // Kept here rather than in the enclosing flow's lists: this
@@ -463,7 +466,7 @@ class MetaRepositoryImpl @Inject constructor(
                             allMissing
                     )
                 } finally {
-                    inFlightAddonMeta.remove(cacheKey)
+                    inFlightAddonMeta.remove(flightKey)
                 }
             }
         }
