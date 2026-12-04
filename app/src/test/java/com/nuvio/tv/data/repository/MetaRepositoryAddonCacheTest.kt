@@ -5,11 +5,15 @@ import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.data.remote.api.AddonApi
 import com.nuvio.tv.data.remote.dto.MetaDto
 import com.nuvio.tv.data.remote.dto.MetaResponseDto
+import com.nuvio.tv.domain.model.Addon
+import com.nuvio.tv.domain.model.AddonResource
+import com.nuvio.tv.domain.model.ContentType
 import com.nuvio.tv.domain.repository.AddonRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -72,6 +76,28 @@ class MetaRepositoryAddonCacheTest {
         coVerify(exactly = 1) { api.getMeta(any()) }
     }
 
+    @Test
+    fun `source-sufficient lookup does not leak to a caller without a source addon`() = runTest {
+        val base = "https://stalker.example"
+        val api = mockk<AddonApi>()
+        coEvery { api.getMeta(any()) } returns metaResponse("Full Meta")
+        val addon = Addon(
+            id = "stalker", name = "Stalker", version = "1", description = null, logo = null,
+            baseUrl = base, catalogs = emptyList(), types = listOf(ContentType.SERIES),
+            resources = listOf(AddonResource("meta", listOf("series"), null))
+        )
+        val addons = mockk<AddonRepository>(relaxed = true)
+        every { addons.getInstalledAddons() } returns flowOf(listOf(addon))
+        val repository = newRepository(api, addons)
+
+        // Repeated because a stale in-flight entry only appears when the lookup finishes before it is stored.
+        repeat(200) {
+            repository.getMetaFromAllAddons("series", "id$it", base).last()
+            val detail = repository.getMetaFromAllAddons("series", "id$it").last()
+            assertEquals("Full Meta", (detail as NetworkResult.Success).data.name)
+        }
+    }
+
     private fun newRepository(vararg responsesByUrl: Pair<String, String>): MetaRepositoryImpl {
         val api = mockk<AddonApi>()
         responsesByUrl.forEach { (url, name) ->
@@ -80,11 +106,13 @@ class MetaRepositoryAddonCacheTest {
         return newRepository(api)
     }
 
-    private fun newRepository(api: AddonApi): MetaRepositoryImpl {
+    private fun newRepository(
+        api: AddonApi,
+        addonRepository: AddonRepository = mockk(relaxed = true)
+    ): MetaRepositoryImpl {
         val context = mockk<Context> {
             every { getString(any()) } returns "Episode"
         }
-        val addonRepository = mockk<AddonRepository>(relaxed = true)
         return MetaRepositoryImpl(
             context = context,
             api = api,
