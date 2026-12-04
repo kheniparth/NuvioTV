@@ -47,7 +47,9 @@ Board: https://github.com/users/kheniparth/projects/2 (gh needs `gh auth refresh
 
 - 2026-12-03: Detail page showed "Source addon sufficient" for stalker items: a catalog-side lookup stayed in the
   shared in-flight map and reached callers with no source addon. Flights are now keyed by source too
-  (branch `fix/meta-source-sufficient-leak`). TV verification pending.
+  (branch `fix/meta-source-sufficient-leak`). Signed build of the branch (PR #109) installed on the
+  Chromecast with `tv-install.sh`; owner verification pending. Default `adb` (port 5037) hung that day;
+  `ADB_SERVER_SOCKET=localfilesystem:/tmp/adb-custom.sock` reached the TV.
 
 ## Current state (2026-12-02)
 - TEC-365 local release pipeline scripts are on `dev` (PR #98, merge `1ea232830`): `scripts/init-release-key.sh`
