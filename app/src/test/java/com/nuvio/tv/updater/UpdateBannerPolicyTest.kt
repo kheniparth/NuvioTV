@@ -46,6 +46,28 @@ class UpdateBannerPolicyTest {
     }
 
     @Test
+    fun `dismissed fork beta tag stays hidden until a newer beta arrives`() {
+        assertFalse(
+            UpdateBannerPolicy.shouldShow(
+                isRemoteNewer = true,
+                force = false,
+                bannerEnabled = true,
+                dismissedTag = "1.2.0-beta.4",
+                updateTag = "1.2.0-beta.4"
+            )
+        )
+        assertTrue(
+            UpdateBannerPolicy.shouldShow(
+                isRemoteNewer = true,
+                force = false,
+                bannerEnabled = true,
+                dismissedTag = "1.2.0-beta.4",
+                updateTag = "1.2.0-beta.5"
+            )
+        )
+    }
+
+    @Test
     fun `manual check shows the update despite dismissal and disabled banner`() {
         assertTrue(
             UpdateBannerPolicy.shouldShow(

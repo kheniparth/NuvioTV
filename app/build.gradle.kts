@@ -187,9 +187,18 @@ android {
         buildConfigField("String", "SPONSOR_NAMES", buildConfigString(sponsorNames))
         buildConfigField("String", "SENTRY_DSN", buildConfigString(sentryDsn))
 
-        // In-app updater (GitHub Releases)
-        buildConfigField("String", "GITHUB_OWNER", "\"NuvioMedia\"")
-        buildConfigField("String", "GITHUB_REPO", "\"NuvioTV\"")
+        // In-app updater (GitHub Releases). Defaults to this fork; never NuvioMedia.
+        // Override with -PGITHUB_OWNER=… / -PGITHUB_REPO=… or local.properties.
+        val githubOwner = providers.gradleProperty("GITHUB_OWNER").orNull
+            ?.trim()?.takeIf { it.isNotBlank() }
+            ?: localProperties.getProperty("GITHUB_OWNER")?.trim()?.takeIf { it.isNotBlank() }
+            ?: "kheniparth"
+        val githubRepo = providers.gradleProperty("GITHUB_REPO").orNull
+            ?.trim()?.takeIf { it.isNotBlank() }
+            ?: localProperties.getProperty("GITHUB_REPO")?.trim()?.takeIf { it.isNotBlank() }
+            ?: "NuvioTV"
+        buildConfigField("String", "GITHUB_OWNER", buildConfigString(githubOwner))
+        buildConfigField("String", "GITHUB_REPO", buildConfigString(githubRepo))
     }
 
     flavorDimensions += "distribution"

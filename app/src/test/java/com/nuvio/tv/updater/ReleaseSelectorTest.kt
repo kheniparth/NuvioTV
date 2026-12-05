@@ -60,6 +60,23 @@ class ReleaseSelectorTest {
         assertEquals(listOf("1.1.0"), selected.map { it.tagName })
     }
 
+    @Test
+    fun `beta list returns only newest fork tag first`() {
+        val releases = listOf(
+            release("1.2.0-beta.3"),
+            release("1.2.0-beta.5"),
+            release("1.2.0-beta.4")
+        )
+
+        val selected = ReleaseSelector.eligibleReleases(releases, UpdateChannel.BETA)
+
+        assertEquals(
+            listOf("1.2.0-beta.5", "1.2.0-beta.4", "1.2.0-beta.3"),
+            selected.map { it.tagName }
+        )
+        assertEquals("1.2.0-beta.5", selected.first().tagName)
+    }
+
     private fun release(
         tag: String,
         name: String = tag,
