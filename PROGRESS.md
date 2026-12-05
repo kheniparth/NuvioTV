@@ -51,6 +51,9 @@ Board: https://github.com/users/kheniparth/projects/2 (gh needs `gh auth refresh
   Chromecast with `tv-install.sh`; owner verified on the TV. Default `adb` (port 5037) hung that day;
   `ADB_SERVER_SOCKET=localfilesystem:/tmp/adb-custom.sock` reached the TV.
 
+## Current state (2026-12-04)
+- TEC-364 in progress on `paperclip/TEC-364-updater-owner`: full builds default `BuildConfig.GITHUB_OWNER/REPO` to `kheniparth`/`NuvioTV` (Gradle/`local.properties` override; never `NuvioMedia`). Updater latest-only unit tests added; `bash .factory/build.sh` PASS with only known upstream failures.
+
 ## Current state (2026-12-02)
 - TEC-365 local release pipeline scripts are on `dev` (PR #98, merge `1ea232830`): `scripts/init-release-key.sh`
   and `scripts/release-local.sh`. Tester3 batch TEC-414 failed on two script bugs (second `main` worktree + APK

@@ -39,4 +39,20 @@ class VersionUtilsTest {
     fun `current beta naming is recognized as prerelease`() {
         assertTrue(VersionUtils.isPrerelease("0.8.12-beta"))
     }
+
+    @Test
+    fun `equal installed and release tags are not newer`() {
+        assertFalse(VersionUtils.isRemoteNewer("1.2.0-beta.3", "1.2.0-beta.3"))
+    }
+
+    @Test
+    fun `installed version newer than every release is not newer`() {
+        assertFalse(VersionUtils.isRemoteNewer("1.2.0-beta.3", "1.2.0-beta.4"))
+        assertFalse(VersionUtils.isRemoteNewer("1.1.0", "1.2.0"))
+    }
+
+    @Test
+    fun `fork beta tag shape is newer than previous beta`() {
+        assertTrue(VersionUtils.isRemoteNewer("1.2.0-beta.4", "1.2.0-beta.3"))
+    }
 }
