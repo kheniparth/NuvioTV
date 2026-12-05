@@ -1,6 +1,6 @@
 # Nuvio progress
 
-Last updated: 2026-12-03. Single source of truth for picking the work back up with any agent.
+Last updated: 2026-12-05. Single source of truth for picking the work back up with any agent.
 Update it at the end of every work session (see [AGENTS.md](AGENTS.md)).
 
 ## Goal
@@ -50,11 +50,13 @@ Board: https://github.com/users/kheniparth/projects/2 (gh needs `gh auth refresh
   (branch `fix/meta-source-sufficient-leak`). Signed build of the branch (PR #109) installed on the
   Chromecast with `tv-install.sh`; owner verified on the TV. Default `adb` (port 5037) hung that day;
   `ADB_SERVER_SOCKET=localfilesystem:/tmp/adb-custom.sock` reached the TV.
+- TEC-364 in-app updater owner merged (PR #110, commit `7ea3963ce51302b8f17104deebb75cd85240f305`): full builds
+  now default `GITHUB_OWNER="kheniparth"` and `GITHUB_REPO="NuvioTV"`, so the updater checks the fork's GitHub
+  Releases instead of upstream NuvioMedia's. The stable and beta channels both work; both release paths keep
+  working and all existing updater tests pass. Unit tests pin behaviour: same tag is not newer, beta tag sorting
+  and selection work, dismissals track per-tag, and failure paths don't crash.
 
-## Current state (2026-12-04)
-- TEC-364 in progress on `paperclip/TEC-364-updater-owner`: full builds default `BuildConfig.GITHUB_OWNER/REPO` to `kheniparth`/`NuvioTV` (Gradle/`local.properties` override; never `NuvioMedia`). Updater latest-only unit tests added; `bash .factory/build.sh` PASS with only known upstream failures.
-
-## Current state (2026-12-02)
+## Current state (2026-12-05)
 - TEC-365 local release pipeline scripts are on `dev` (PR #98, merge `1ea232830`): `scripts/init-release-key.sh`
   and `scripts/release-local.sh`. Tester3 batch TEC-414 failed on two script bugs (second `main` worktree + APK
   path pointing at the source worktree instead of `$HOME/nuvio/factory/build/<name>/`); both were fixed, and
@@ -96,7 +98,6 @@ Board: https://github.com/users/kheniparth/projects/2 (gh needs `gh auth refresh
 
 ## Next steps
 1. TEC-365: promote `dev`→`main` and cut the first signed release N (after the TEC-417 tag decision).
-   TEC-364 stays parked behind Desktop Live TV.
 2. #83 one combined release build (`:app:assembleFullRelease`, which now needs `TMDB_API_KEY` in
    `local.properties`) and test pass of everything merged 2026-11-19/20, emulator now, Chromecast steps queued.
    Failures become new bug issues.
